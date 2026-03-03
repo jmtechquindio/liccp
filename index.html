@@ -1,1 +1,952 @@
 
+import React, { useState, useEffect } from 'react';
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ERROR BOUNDARY
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error: error.toString() };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{
+          padding: '20px',
+          background: '#1e293b',
+          color: 'white',
+          minHeight: '100vh',
+          fontFamily: 'sans-serif'
+        }}>
+          <h1 style={{ color: '#f87171' }}>❌ Error</h1>
+          <pre style={{
+            background: '#334155',
+            padding: '15px',
+            overflow: 'auto',
+            fontSize: '12px',
+            whiteSpace: 'pre-wrap'
+          }}>
+            {this.state.error}
+          </pre>
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              marginTop: '20px',
+              padding: '12px 24px',
+              background: '#3b82f6',
+              color: 'white',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: 'pointer'
+            }}
+          >
+            Recargar
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LENGUAS INDÍGENAS DE COLOMBIA - DATOS REALES
+// Colombia tiene ~65 lenguas indígenas. Aquí las 12 más habladas.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const LANGUAGES = {
+  wayuunaiki: {
+    id: "wayuunaiki",
+    name: "Wayuunaiki",
+    pueblo: "Wayúu",
+    region: "La Guajira",
+    hablantes: "~400,000",
+    emoji: "🏜️",
+    color: "#d97706",
+    familia: "Arawak",
+    words: [
+      { id: "w1", w: "taya", s: "yo" },
+      { id: "w2", w: "pia", s: "tú" },
+      { id: "w3", w: "naya", s: "nosotros" },
+      { id: "w4", w: "jima", s: "agua" },
+      { id: "w5", w: "kashi", s: "sol" },
+      { id: "w6", w: "juya", s: "lluvia" },
+      { id: "w7", w: "palaa", s: "mar" },
+      { id: "w8", w: "mma", s: "tierra" },
+      { id: "w9", w: "jamü", s: "casa" },
+      { id: "w10", w: "chi", s: "perro" },
+      { id: "w11", w: "yotchon", s: "caballo" },
+      { id: "w12", w: "taya", s: "madre" },
+      { id: "w13", w: "wane", s: "uno" },
+      { id: "w14", w: "piama", s: "dos" },
+      { id: "w15", w: "ounaa", s: "comer" }
+    ]
+  },
+  
+  nasayuwe: {
+    id: "nasayuwe",
+    name: "Nasa Yuwe",
+    pueblo: "Nasa (Páez)",
+    region: "Cauca",
+    hablantes: "~100,000",
+    emoji: "⛰️",
+    color: "#059669",
+    familia: "Páez",
+    words: [
+      { id: "n1", w: "ẽe", s: "agua" },
+      { id: "n2", w: "kiwe", s: "tierra" },
+      { id: "n3", w: "se'", s: "sol" },
+      { id: "n4", w: "a'te", s: "luna" },
+      { id: "n5", w: "txi'", s: "montaña" },
+      { id: "n6", w: "yat", s: "casa" },
+      { id: "n7", w: "ũs", s: "maíz" },
+      { id: "n8", w: "fxi'", s: "papa" },
+      { id: "n9", w: "luuçx", s: "mujer" },
+      { id: "n10", w: "yuu", s: "hombre" },
+      { id: "n11", w: "çxiçxa", s: "niño" },
+      { id: "n12", w: "ĩ'ka", s: "yo" },
+      { id: "n13", w: "teeçx", s: "uno" },
+      { id: "n14", w: "us", s: "dos" },
+      { id: "n15", w: "mena", s: "caminar" }
+    ]
+  },
+  
+  embera: {
+    id: "embera",
+    name: "Emberá",
+    pueblo: "Emberá",
+    region: "Chocó, Risaralda",
+    hablantes: "~70,000",
+    emoji: "🌳",
+    color: "#10b981",
+    familia: "Chocó",
+    words: [
+      { id: "e1", w: "dobida", s: "agua" },
+      { id: "e2", w: "kora", s: "sol" },
+      { id: "e3", w: "para", s: "río" },
+      { id: "e4", w: "wera", s: "montaña" },
+      { id: "e5", w: "jaure", s: "selva" },
+      { id: "e6", w: "bedea", s: "casa" },
+      { id: "e7", w: "ome", s: "mujer" },
+      { id: "e8", w: "purru", s: "hombre" },
+      { id: "e9", w: "nure", s: "pájaro" },
+      { id: "e10", w: "kirrá", s: "perro" },
+      { id: "e11", w: "au", s: "yo" },
+      { id: "e12", w: "ma", s: "tú" },
+      { id: "e13", w: "kõpora", s: "uno" },
+      { id: "e14", w: "oma", s: "dos" },
+      { id: "e15", w: "jua", s: "comer" }
+    ]
+  },
+  
+  sikuani: {
+    id: "sikuani",
+    name: "Sikuani",
+    pueblo: "Sikuani",
+    region: "Vichada, Meta",
+    hablantes: "~35,000",
+    emoji: "🌾",
+    color: "#f59e0b",
+    familia: "Guahibo",
+    words: [
+      { id: "s1", w: "uni", s: "agua" },
+      { id: "s2", w: "kaliawiri", s: "sol" },
+      { id: "s3", w: "panapana", s: "tierra" },
+      { id: "s4", w: "wüja", s: "casa" },
+      { id: "s5", w: "itsá", s: "fuego" },
+      { id: "s6", w: "pünü", s: "mujer" },
+      { id: "s7", w: "nawiri", s: "hombre" },
+      { id: "s8", w: "pebi", s: "pez" },
+      { id: "s9", w: "matu", s: "árbol" },
+      { id: "s10", w: "jawa", s: "perro" },
+      { id: "s11", w: "yamü", s: "yo" },
+      { id: "s12", w: "pëwa", s: "tú" },
+      { id: "s13", w: "pabü", s: "uno" },
+      { id: "s14", w: "apabü", s: "dos" },
+      { id: "s15", w: "kata", s: "comer" }
+    ]
+  },
+  
+  ikun: {
+    id: "ikun",
+    name: "Ikun (Arhuaco)",
+    pueblo: "Arhuaco (Ika)",
+    region: "Sierra Nevada",
+    hablantes: "~30,000",
+    emoji: "🏔️",
+    color: "#8b5cf6",
+    familia: "Chibcha",
+    words: [
+      { id: "i1", w: "nuna", s: "agua" },
+      { id: "i2", w: "shi", s: "sol" },
+      { id: "i3", w: "sei", s: "tierra" },
+      { id: "i4", w: "awin", s: "montaña" },
+      { id: "i5", w: "numake", s: "nieve" },
+      { id: "i6", w: "ati", s: "madre" },
+      { id: "i7", w: "cheku", s: "padre" },
+      { id: "i8", w: "kankurwa", s: "casa sagrada" },
+      { id: "i9", w: "chugua", s: "águila" },
+      { id: "i10", w: "suna", s: "cóndor" },
+      { id: "i11", w: "nu", s: "yo" },
+      { id: "i12", w: "mi", s: "tú" },
+      { id: "i13", w: "aka", s: "uno" },
+      { id: "i14", w: "zamui", s: "dos" },
+      { id: "i15", w: "naka", s: "comer" }
+    ]
+  },
+  
+  tikuna: {
+    id: "tikuna",
+    name: "Tikuna",
+    pueblo: "Tikuna",
+    region: "Amazonas",
+    hablantes: "~8,000",
+    emoji: "🌴",
+    color: "#ec4899",
+    familia: "Tikuna",
+    words: [
+      { id: "t1", w: "ü", s: "agua" },
+      { id: "t2", w: "chi", s: "sol" },
+      { id: "t3", w: "nge", s: "tierra" },
+      { id: "t4", w: "eane", s: "río" },
+      { id: "t5", w: "ma", s: "lluvia" },
+      { id: "t6", w: "üne", s: "casa" },
+      { id: "t7", w: "ĩchige", s: "jaguar" },
+      { id: "t8", w: "bü'ü", s: "anaconda" },
+      { id: "t9", w: "yema", s: "pez" },
+      { id: "t10", w: "naẽ", s: "mono" },
+      { id: "t11", w: "ya", s: "yo" },
+      { id: "t12", w: "i", s: "tú" },
+      { id: "t13", w: "wẽra", s: "uno" },
+      { id: "t14", w: "natchiga", s: "dos" },
+      { id: "t15", w: "ngu", s: "comer" }
+    ]
+  },
+  
+  kogui: {
+    id: "kogui",
+    name: "Kogui (Kagaba)",
+    pueblo: "Kogui",
+    region: "Sierra Nevada",
+    hablantes: "~10,000",
+    emoji: "⛰️",
+    color: "#14b8a6",
+    familia: "Chibcha",
+    words: [
+      { id: "k1", w: "nuna", s: "agua" },
+      { id: "k2", w: "nyui", s: "sol" },
+      { id: "k3", w: "gakʉ", s: "tierra" },
+      { id: "k4", w: "nuhue", s: "casa" },
+      { id: "k5", w: "shikaka", s: "fuego" },
+      { id: "k6", w: "ati", s: "madre" },
+      { id: "k7", w: "mama", s: "padre/sacerdote" },
+      { id: "k8", w: "shikʉ", s: "niño" },
+      { id: "k9", w: "gaku", s: "hermano" },
+      { id: "k10", w: "na", s: "yo" },
+      { id: "k11", w: "mi", s: "tú" },
+      { id: "k12", w: "aka", s: "uno" },
+      { id: "k13", w: "bue", s: "dos" },
+      { id: "k14", w: "naka", s: "comer" },
+      { id: "k15", w: "zaku", s: "dormir" }
+    ]
+  },
+  
+  misak: {
+    id: "misak",
+    name: "Namtrik (Guambiano)",
+    pueblo: "Misak",
+    region: "Cauca",
+    hablantes: "~20,000",
+    emoji: "🌄",
+    color: "#f43f5e",
+    familia: "Barbacoa",
+    words: [
+      { id: "m1", w: "ñim", s: "agua" },
+      { id: "m2", w: "tsik", s: "sol" },
+      { id: "m3", w: "ñimra", s: "tierra" },
+      { id: "m4", w: "korosrop", s: "montaña" },
+      { id: "m5", w: "srʉpnʉ", s: "casa" },
+      { id: "m6", w: "mɵrop", s: "mujer" },
+      { id: "m7", w: "ʈʂumpe", s: "hombre" },
+      { id: "m8", w: "kal", s: "niño" },
+      { id: "m9", w: "ʈʂop", s: "maíz" },
+      { id: "m10", w: "lapʉ", s: "papa" },
+      { id: "m11", w: "nʉi", s: "yo" },
+      { id: "m12", w: "mi", s: "tú" },
+      { id: "m13", w: "kaik", s: "uno" },
+      { id: "m14", w: "pøs", s: "dos" },
+      { id: "m15", w: "mai", s: "comer" }
+    ]
+  },
+  
+  inga: {
+    id: "inga",
+    name: "Inga",
+    pueblo: "Inga",
+    region: "Putumayo",
+    hablantes: "~15,000",
+    emoji: "🌿",
+    color: "#22c55e",
+    familia: "Quechua",
+    words: [
+      { id: "i1", w: "yaku", s: "agua" },
+      { id: "i2", w: "indi", s: "sol" },
+      { id: "i3", w: "allpa", s: "tierra" },
+      { id: "i4", w: "urku", s: "montaña" },
+      { id: "i5", w: "wasi", s: "casa" },
+      { id: "i6", w: "mama", s: "madre" },
+      { id: "i7", w: "taita", s: "padre" },
+      { id: "i8", w: "warmi", s: "mujer" },
+      { id: "i9", w: "runa", s: "hombre" },
+      { id: "i10", w: "wawa", s: "niño" },
+      { id: "i11", w: "ñuka", s: "yo" },
+      { id: "i12", w: "kan", s: "tú" },
+      { id: "i13", w: "suk", s: "uno" },
+      { id: "i14", w: "iskay", s: "dos" },
+      { id: "i15", w: "mikuy", s: "comer" }
+    ]
+  },
+  
+  wiwa: {
+    id: "wiwa",
+    name: "Damana (Wiwa)",
+    pueblo: "Wiwa",
+    region: "Sierra Nevada, Cesar",
+    hablantes: "~2,000",
+    emoji: "🏔️",
+    color: "#6366f1",
+    familia: "Chibcha",
+    words: [
+      { id: "w1", w: "nuna", s: "agua" },
+      { id: "w2", w: "si", s: "sol" },
+      { id: "w3", w: "sei", s: "tierra" },
+      { id: "w4", w: "kasa", s: "casa" },
+      { id: "w5", w: "shi", s: "fuego" },
+      { id: "w6", w: "ati", s: "madre" },
+      { id: "w7", w: "papa", s: "padre" },
+      { id: "w8", w: "mʉna", s: "mujer" },
+      { id: "w9", w: "tʉna", s: "hombre" },
+      { id: "w10", w: "na", s: "yo" },
+      { id: "w11", w: "bʉ", s: "tú" },
+      { id: "w12", w: "aka", s: "uno" },
+      { id: "w13", w: "zubi", s: "dos" },
+      { id: "w14", w: "naka", s: "comer" },
+      { id: "w15", w: "sui", s: "dormir" }
+    ]
+  },
+  
+  zenu: {
+    id: "zenu",
+    name: "Zenú",
+    pueblo: "Zenú",
+    region: "Córdoba, Sucre",
+    hablantes: "En revitalización",
+    emoji: "🏞️",
+    color: "#fb923c",
+    familia: "Chibcha (revitalización)",
+    words: [
+      { id: "z1", w: "ixua", s: "agua" },
+      { id: "z2", w: "sie", s: "sol" },
+      { id: "z3", w: "naga", s: "tierra" },
+      { id: "z4", w: "uza", s: "casa" },
+      { id: "z5", w: "kasha", s: "fuego" },
+      { id: "z6", w: "ome", s: "mujer" },
+      { id: "z7", w: "tane", s: "hombre" },
+      { id: "z8", w: "wawa", s: "niño" },
+      { id: "z9", w: "siko", s: "maíz" },
+      { id: "z10", w: "yawe", s: "yuca" },
+      { id: "z11", w: "noko", s: "yo" },
+      { id: "z12", w: "boko", s: "tú" },
+      { id: "z13", w: "abe", s: "uno" },
+      { id: "z14", w: "oko", s: "dos" },
+      { id: "z15", w: "maka", s: "comer" }
+    ]
+  },
+  
+  kankuamo: {
+    id: "kankuamo",
+    name: "Kankuamo",
+    pueblo: "Kankuamo",
+    region: "Sierra Nevada, Cesar",
+    hablantes: "En revitalización",
+    emoji: "⛰️",
+    color: "#a855f7",
+    familia: "Chibcha (revitalización)",
+    words: [
+      { id: "ka1", w: "nuna", s: "agua" },
+      { id: "ka2", w: "si", s: "sol" },
+      { id: "ka3", w: "sei", s: "tierra" },
+      { id: "ka4", w: "nuhue", s: "casa" },
+      { id: "ka5", w: "kasha", s: "fuego" },
+      { id: "ka6", w: "ati", s: "madre" },
+      { id: "ka7", w: "tata", s: "padre" },
+      { id: "ka8", w: "arwa", s: "niño" },
+      { id: "ka9", w: "kane", s: "hermano" },
+      { id: "ka10", w: "na", s: "yo" },
+      { id: "ka11", w: "bu", s: "tú" },
+      { id: "ka12", w: "aka", s: "uno" },
+      { id: "ka13", w: "bue", s: "dos" },
+      { id: "ka14", w: "naka", s: "comer" },
+      { id: "ka15", w: "sui", s: "dormir" }
+    ]
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STORAGE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+let memoryStorage = {};
+
+const storage = {
+  get(key, defaultValue = null) {
+    try {
+      const item = localStorage.getItem(key);
+      if (item !== null) return JSON.parse(item);
+    } catch (e) {
+      console.log('Usando memoria');
+    }
+    return memoryStorage[key] || defaultValue;
+  },
+  
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      memoryStorage[key] = value;
+    }
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MAIN APP
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export default function App() {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [currentLang, setCurrentLang] = useState(null);
+  const [view, setView] = useState('select');
+  const [exercise, setExercise] = useState(null);
+  const [answer, setAnswer] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [progress, setProgress] = useState({});
+  const [xp, setXp] = useState(0);
+
+  useEffect(() => {
+    async function init() {
+      await new Promise(resolve => setTimeout(resolve, 300));
+      const savedProgress = storage.get('progress', {});
+      const savedXp = storage.get('xp', 0);
+      setProgress(savedProgress);
+      setXp(savedXp);
+      setIsLoaded(true);
+    }
+    init();
+  }, []);
+
+  const selectLang = (langId) => {
+    setCurrentLang(LANGUAGES[langId]);
+    setView('home');
+  };
+
+  const startSession = () => {
+    const word = currentLang.words[Math.floor(Math.random() * currentLang.words.length)];
+    setExercise({
+      word: word,
+      question: `¿Cómo se dice "${word.s}" en ${currentLang.name}?`,
+      correct: word.w
+    });
+    setView('learn');
+    setAnswer('');
+    setFeedback(null);
+  };
+
+  const checkAnswer = () => {
+    const isCorrect = answer.toLowerCase().trim() === exercise.correct.toLowerCase();
+    setFeedback({ correct: isCorrect, answer: exercise.correct });
+    
+    if (isCorrect) {
+      const newXp = xp + 10;
+      setXp(newXp);
+      storage.set('xp', newXp);
+      
+      const newProgress = { ...progress };
+      const key = `${currentLang.id}_${exercise.word.id}`;
+      newProgress[key] = (newProgress[key] || 0) + 1;
+      setProgress(newProgress);
+      storage.set('progress', newProgress);
+    }
+  };
+
+  if (!isLoaded) {
+    return (
+      <ErrorBoundary>
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px'
+        }}>
+          <div style={{ textAlign: 'center', color: 'white' }}>
+            <div style={{ fontSize: '60px', marginBottom: '20px' }}>⏳</div>
+            <h2>Cargando lenguas indígenas...</h2>
+          </div>
+        </div>
+      </ErrorBoundary>
+    );
+  }
+
+  if (view === 'select') {
+    return (
+      <ErrorBoundary>
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          padding: '20px',
+          paddingBottom: '60px'
+        }}>
+          <div style={{
+            textAlign: 'center',
+            marginBottom: '30px',
+            color: 'white'
+          }}>
+            <div style={{ fontSize: '60px', marginBottom: '10px' }}>🌎</div>
+            <h1 style={{ fontSize: '32px', marginBottom: '8px', fontWeight: 'bold' }}>
+              Lenguas Indígenas de Colombia
+            </h1>
+            <p style={{ fontSize: '16px', opacity: 0.9 }}>
+              12 de las ~65 lenguas vivas
+            </p>
+          </div>
+
+          <div style={{
+            maxWidth: '900px',
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '15px'
+          }}>
+            {Object.values(LANGUAGES).map(lang => (
+              <button
+                key={lang.id}
+                onClick={() => selectLang(lang.id)}
+                style={{
+                  background: 'white',
+                  border: 'none',
+                  borderRadius: '16px',
+                  padding: '20px',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                  transition: 'transform 0.2s'
+                }}
+                onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.97)'}
+                onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '40px' }}>{lang.emoji}</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{
+                      fontSize: '20px',
+                      fontWeight: 'bold',
+                      color: lang.color,
+                      marginBottom: '3px'
+                    }}>
+                      {lang.name}
+                    </div>
+                    <div style={{ fontSize: '13px', color: '#64748b' }}>
+                      {lang.pueblo}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>
+                  📍 {lang.region}
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>
+                  👥 {lang.hablantes} hablantes
+                </div>
+                <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                  Familia: {lang.familia}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div style={{
+            maxWidth: '900px',
+            margin: '40px auto 0',
+            padding: '20px',
+            background: 'rgba(255,255,255,0.1)',
+            borderRadius: '16px',
+            color: 'white',
+            fontSize: '14px'
+          }}>
+            <p style={{ marginBottom: '10px' }}>
+              <strong>🌟 Colombia: Diversidad Lingüística</strong>
+            </p>
+            <p style={{ opacity: 0.9 }}>
+              Colombia tiene aproximadamente <strong>65 lenguas indígenas vivas</strong> pertenecientes a 13 familias lingüísticas diferentes. 
+              Esta aplicación incluye las 12 lenguas con mayor número de hablantes o importancia cultural.
+            </p>
+          </div>
+        </div>
+      </ErrorBoundary>
+    );
+  }
+
+  if (view === 'home' && currentLang) {
+    const wordsLearned = Object.keys(progress).filter(k => k.startsWith(currentLang.id)).length;
+    
+    return (
+      <ErrorBoundary>
+        <div style={{
+          minHeight: '100vh',
+          background: `linear-gradient(135deg, ${currentLang.color} 0%, #1e293b 100%)`,
+          padding: '20px'
+        }}>
+          <button
+            onClick={() => setView('select')}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              color: 'white',
+              border: 'none',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              marginBottom: '20px',
+              cursor: 'pointer',
+              fontSize: '14px'
+            }}
+          >
+            ← Cambiar lengua
+          </button>
+
+          <div style={{
+            textAlign: 'center',
+            marginBottom: '30px',
+            color: 'white'
+          }}>
+            <div style={{ fontSize: '70px', marginBottom: '10px' }}>{currentLang.emoji}</div>
+            <h1 style={{ fontSize: '36px', fontWeight: 'bold', marginBottom: '5px' }}>
+              {currentLang.name}
+            </h1>
+            <p style={{ fontSize: '16px', opacity: 0.9, marginBottom: '3px' }}>
+              Pueblo {currentLang.pueblo}
+            </p>
+            <p style={{ fontSize: '14px', opacity: 0.8 }}>
+              📍 {currentLang.region} • 👥 {currentLang.hablantes}
+            </p>
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, 1fr)',
+            gap: '12px',
+            maxWidth: '500px',
+            margin: '0 auto 30px'
+          }}>
+            <div style={{
+              background: 'white',
+              borderRadius: '12px',
+              padding: '20px',
+              textAlign: 'center'
+            }}>
+              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>
+                XP Total
+              </div>
+              <div style={{ fontSize: '32px', fontWeight: 'bold', color: currentLang.color }}>
+                {xp}
+              </div>
+            </div>
+
+            <div style={{
+              background: 'white',
+              borderRadius: '12px',
+              padding: '20px',
+              textAlign: 'center'
+            }}>
+              <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>
+                Palabras
+              </div>
+              <div style={{ fontSize: '32px', fontWeight: 'bold', color: currentLang.color }}>
+                {wordsLearned}/{currentLang.words.length}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={startSession}
+            style={{
+              width: '100%',
+              maxWidth: '500px',
+              margin: '0 auto',
+              display: 'block',
+              background: 'white',
+              color: currentLang.color,
+              border: 'none',
+              borderRadius: '16px',
+              padding: '20px',
+              fontSize: '22px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+            }}
+          >
+            🎯 Comenzar Práctica
+          </button>
+
+          <button
+            onClick={() => setView('dictionary')}
+            style={{
+              width: '100%',
+              maxWidth: '500px',
+              margin: '15px auto 0',
+              display: 'block',
+              background: 'rgba(255,255,255,0.2)',
+              color: 'white',
+              border: '2px solid rgba(255,255,255,0.3)',
+              borderRadius: '16px',
+              padding: '16px',
+              fontSize: '18px',
+              fontWeight: 'bold',
+              cursor: 'pointer'
+            }}
+          >
+            📖 Ver Diccionario
+          </button>
+        </div>
+      </ErrorBoundary>
+    );
+  }
+
+  if (view === 'dictionary' && currentLang) {
+    return (
+      <ErrorBoundary>
+        <div style={{
+          minHeight: '100vh',
+          background: `linear-gradient(135deg, ${currentLang.color} 0%, #1e293b 100%)`,
+          padding: '20px',
+          paddingBottom: '60px'
+        }}>
+          <button
+            onClick={() => setView('home')}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              color: 'white',
+              border: 'none',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              marginBottom: '20px',
+              cursor: 'pointer'
+            }}
+          >
+            ← Volver
+          </button>
+
+          <h1 style={{
+            color: 'white',
+            fontSize: '28px',
+            marginBottom: '25px',
+            textAlign: 'center'
+          }}>
+            📖 Diccionario {currentLang.name}
+          </h1>
+
+          <div style={{
+            maxWidth: '600px',
+            margin: '0 auto',
+            display: 'grid',
+            gap: '10px'
+          }}>
+            {currentLang.words.map(word => {
+              const isLearned = progress[`${currentLang.id}_${word.id}`] > 0;
+              
+              return (
+                <div
+                  key={word.id}
+                  style={{
+                    background: 'white',
+                    borderRadius: '12px',
+                    padding: '16px',
+                    border: isLearned ? `3px solid ${currentLang.color}` : 'none'
+                  }}
+                >
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}>
+                    <div>
+                      <div style={{
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        color: currentLang.color,
+                        marginBottom: '4px'
+                      }}>
+                        {word.w}
+                      </div>
+                      <div style={{ fontSize: '16px', color: '#64748b' }}>
+                        {word.s}
+                      </div>
+                    </div>
+                    {isLearned && (
+                      <div style={{ fontSize: '28px' }}>✓</div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </ErrorBoundary>
+    );
+  }
+
+  if (view === 'learn' && exercise) {
+    return (
+      <ErrorBoundary>
+        <div style={{
+          minHeight: '100vh',
+          background: `linear-gradient(135deg, ${currentLang.color} 0%, #1e293b 100%)`,
+          padding: '20px'
+        }}>
+          <button
+            onClick={() => setView('home')}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              color: 'white',
+              border: 'none',
+              padding: '10px 20px',
+              borderRadius: '10px',
+              marginBottom: '20px',
+              cursor: 'pointer'
+            }}
+          >
+            ← Volver
+          </button>
+
+          <div style={{
+            background: 'white',
+            borderRadius: '20px',
+            padding: '30px 25px',
+            maxWidth: '600px',
+            margin: '0 auto',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+          }}>
+            <h2 style={{
+              fontSize: '24px',
+              textAlign: 'center',
+              marginBottom: '30px',
+              color: '#1e293b'
+            }}>
+              {exercise.question}
+            </h2>
+
+            {!feedback && (
+              <>
+                <input
+                  type="text"
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' && answer.trim()) {
+                      checkAnswer();
+                    }
+                  }}
+                  placeholder="Tu respuesta..."
+                  style={{
+                    width: '100%',
+                    padding: '16px',
+                    fontSize: '18px',
+                    borderRadius: '12px',
+                    border: `3px solid ${currentLang.color}`,
+                    marginBottom: '16px',
+                    outline: 'none',
+                    boxSizing: 'border-box'
+                  }}
+                  autoFocus
+                />
+
+                <button
+                  onClick={checkAnswer}
+                  disabled={!answer.trim()}
+                  style={{
+                    width: '100%',
+                    background: answer.trim() ? currentLang.color : '#cbd5e1',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '12px',
+                    padding: '16px',
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    cursor: answer.trim() ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  Verificar
+                </button>
+              </>
+            )}
+
+            {feedback && (
+              <>
+                <div style={{
+                  background: feedback.correct ? '#d1fae5' : '#fee2e2',
+                  border: `3px solid ${feedback.correct ? '#10b981' : '#ef4444'}`,
+                  borderRadius: '12px',
+                  padding: '25px',
+                  marginBottom: '20px',
+                  textAlign: 'center'
+                }}>
+                  <div style={{ fontSize: '44px', marginBottom: '10px' }}>
+                    {feedback.correct ? '✅' : '❌'}
+                  </div>
+                  <div style={{
+                    fontSize: '24px',
+                    fontWeight: 'bold',
+                    color: feedback.correct ? '#059669' : '#dc2626',
+                    marginBottom: '8px'
+                  }}>
+                    {feedback.correct ? '¡Correcto!' : 'Incorrecto'}
+                  </div>
+                  {!feedback.correct && (
+                    <div style={{ fontSize: '16px', color: '#1e293b' }}>
+                      La respuesta es: <strong>{feedback.answer}</strong>
+                    </div>
+                  )}
+                  {feedback.correct && (
+                    <div style={{ fontSize: '14px', color: '#059669', marginTop: '8px' }}>
+                      +10 XP ganados
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => startSession()}
+                  style={{
+                    width: '100%',
+                    background: currentLang.color,
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '12px',
+                    padding: '16px',
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Siguiente →
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </ErrorBoundary>
